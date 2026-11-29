@@ -1,12 +1,11 @@
 ﻿using System;
-using System.Collections.Generic;
 
 namespace ei8.Cortex.Coding.d23.Process.Operation
 {
     public class DynamicAddition
     (
         Addition.WorkingMemoryInfo workingMemory,
-        Action<DynamicAddition, IEnumerable<Neuron>> completionCallback
+        Action<DynamicAddition> completionCallback
     ) :
         SyncOperationFiniteProcessBase
         <
@@ -20,9 +19,6 @@ namespace ei8.Cortex.Coding.d23.Process.Operation
     {
         protected override bool IsTrackingDirectionNext => true;
 
-        protected override bool IsDigitProgressionIncremental => true;
-
-        protected override IEnumerable<Neuron> BuildResults() =>
-            Addition.WorkingMemoryInfo.GetResultNeurons(this.WorkingMemory);
+        protected override bool IsDigitProgressionAscending => true;
     }
 }

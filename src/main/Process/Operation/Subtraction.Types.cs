@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace ei8.Cortex.Coding.d23.Process.Operation
 {
@@ -31,6 +32,20 @@ namespace ei8.Cortex.Coding.d23.Process.Operation
             ISyncOperationWorkingMemory
         {
             private INeuronChunk[]? precedingBorrowValuesArray = null;
+
+            public static IEnumerable<Neuron> GetResultNeurons(Subtraction.WorkingMemoryInfo workingMemory)
+            {
+                var result = new List<Neuron>(workingMemory.Difference.Value.Items.Select(c => c.Neuron));
+
+                if
+                (
+                    workingMemory.Borrow != null &&
+                    workingMemory.Borrow.Value.Items.Last().Neuron.Tag.EndsWith('1')
+                )
+                    result.Add(workingMemory.Borrow.Value.Items.Last().Neuron);
+
+                return result;
+            }
 
             public IEnumerable<INeuronChunk> GetCurrent(int digitIndex)
             {

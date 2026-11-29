@@ -7,21 +7,19 @@ namespace ei8.Cortex.Coding.d23.Process
     public class OperandChunk
     (
         IEnumerableChunk<INeuronChunk> digitValues,
+        // TODO: should validate that each chunk in value exists in specified digitValues above
         IEnumerableChunk<INeuronChunk>? value,
-        INeuronChunk? previousDigit,
         INeuronChunk? currentDigit
     ) :
         AggregateChunkBase
         <
             IEnumerableChunk<INeuronChunk>,
             IEnumerableChunk<INeuronChunk>?,
-            INeuronChunk?,
             INeuronChunk?
         >
         (
             digitValues,
             value,
-            previousDigit,
             currentDigit
         ),
         IOperandChunk
@@ -37,7 +35,6 @@ namespace ei8.Cortex.Coding.d23.Process
             this
             (
                 digitValues,
-                null,
                 null,
                 null
             )
@@ -68,26 +65,9 @@ namespace ei8.Cortex.Coding.d23.Process
             (
                 digitValues,
                 value,
-                null,
                 ascending ?
                     value.Items.First() :
                     value.Items.Last()
-            )
-        {
-        }
-
-        public OperandChunk
-        (
-            IEnumerableChunk<INeuronChunk> digitValues,
-            IEnumerableChunk<INeuronChunk>? value,
-            INeuronChunk? currentDigit
-        ) :
-            this
-            (
-                digitValues,
-                value,
-                null,
-                currentDigit
             )
         {
         }
@@ -108,11 +88,8 @@ namespace ei8.Cortex.Coding.d23.Process
 
         public INeuronChunk? CurrentDigit
         {
-            get => this.Content4;
-            private set
-            {
-                this.Content4 = value;
-            }
+            get => this.Content3;
+            private set => this.Content3 = value;
         }
 
         public INeuronChunk[] ValueArray
@@ -134,7 +111,7 @@ namespace ei8.Cortex.Coding.d23.Process
             if (va != null)
                 index = Array.IndexOf(va, this.CurrentDigit);
 
-            return index.HasValue;
+            return index.HasValue && index.Value >= 0;
         }
 
         public void ResetTracking()

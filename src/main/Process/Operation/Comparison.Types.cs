@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace ei8.Cortex.Coding.d23.Process.Operation
 {
-    public class Comparator
+    public class Comparison
     {
         public class WorkingMemoryInfo
         (

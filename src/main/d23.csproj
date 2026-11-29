@@ -70,6 +70,9 @@
 	  <Compile Update="Process\Operation\DynamicMultiplication.Types.cs">
 		  <DependentUpon>DynamicMultiplication.cs</DependentUpon>
 	  </Compile>
+	  <Compile Update="Process\Operation\DynamicDivision.Types.cs">
+		  <DependentUpon>DynamicDivision.cs</DependentUpon>
+	  </Compile>
   </ItemGroup>
 
   <ItemGroup>

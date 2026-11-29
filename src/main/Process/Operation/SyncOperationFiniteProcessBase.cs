@@ -12,16 +12,16 @@ namespace ei8.Cortex.Coding.d23.Process.Operation
         FiniteProcessBase
         <
             TWorkingMemory,
-            Action<T, IEnumerable<Neuron>>
+            Action<T>
         >
         where T : IProcess<TWorkingMemory>
         where TWorkingMemory : ISyncOperationWorkingMemory
     {
-        private IEnumerable<IOperandChunk> operands;
+        private readonly IEnumerable<IOperandChunk> operands;
         public SyncOperationFiniteProcessBase
         (
             TWorkingMemory workingMemory,
-            Action<T, IEnumerable<Neuron>> completionCallback
+            Action<T> completionCallback
         ) : 
             base
             (
@@ -64,7 +64,7 @@ namespace ei8.Cortex.Coding.d23.Process.Operation
                                 operandChunks.GetExpectedHandledDigitsCount
                                 (
                                     currentDigitIndex.Value,
-                                    this.IsDigitProgressionIncremental
+                                    this.IsDigitProgressionAscending
                                 );
                         }
                         return count.HasValue;
@@ -95,13 +95,11 @@ namespace ei8.Cortex.Coding.d23.Process.Operation
 
         protected abstract bool IsTrackingDirectionNext { get; }
 
-        protected abstract bool IsDigitProgressionIncremental { get; }
-
-        protected abstract IEnumerable<Neuron> BuildResults();
+        protected abstract bool IsDigitProgressionAscending { get; }
 
         private void Complete()
         {
-            this.completionCallback((T)(object)this, this.BuildResults());
+            this.completionCallback((T)(object)this);
 
             foreach (var result in WorkingMemory.Chunks.OfType<IResultChunk>())
                 result.Value.Clear();

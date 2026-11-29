@@ -10,7 +10,7 @@ namespace ei8.Cortex.Coding.d23.Process.Operation
         <
             Addition.WorkingMemoryInfo, 
             DoUntil,
-            Action<SequentialAddition, IProcess?, IEnumerable<Neuron>>
+            Action<SequentialAddition>
         >
     {
         private readonly TryFunc<Neuron, int?> digitIndexRetriever;
@@ -20,7 +20,7 @@ namespace ei8.Cortex.Coding.d23.Process.Operation
             Addition.WorkingMemoryInfo workingMemory,
             DoUntil.WorkingMemoryInfo doUntilWorkingMemory,
             TryFunc<Neuron, int?> digitIndexRetriever,
-            Action<SequentialAddition, IProcess?, IEnumerable<Neuron>> completionCallback
+            Action<SequentialAddition> completionCallback
         ) :
             base
             (
@@ -32,7 +32,7 @@ namespace ei8.Cortex.Coding.d23.Process.Operation
             (
                 doUntilWorkingMemory,
                 null,
-                this.Complete
+                (du) => this.Complete()
             );
 
             this.digitIndexRetriever = digitIndexRetriever;
@@ -49,7 +49,7 @@ namespace ei8.Cortex.Coding.d23.Process.Operation
             if (this.digitIndexRetriever(this.DoUntil.WorkingMemory.CounterVariable.Neuron, out var counterIndex))
                 result.AddRange(this.WorkingMemory.GetCurrent(counterIndex.Value).Select(c => c.Neuron));
             else
-                this.Complete(null);
+                this.Complete();
 
             return result;
         }
@@ -84,14 +84,10 @@ namespace ei8.Cortex.Coding.d23.Process.Operation
             return result;
         }
 
-        private void Complete(IProcess? process)
+        private void Complete()
         {
-            this.completionCallback
-            (
-                this, 
-                process,
-                Addition.WorkingMemoryInfo.GetResultNeurons(this.WorkingMemory)
-            );
+            this.completionCallback(this);
+
             this.WorkingMemory.Sum.Value.Clear();
         }
 

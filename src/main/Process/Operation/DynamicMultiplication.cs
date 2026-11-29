@@ -10,7 +10,7 @@ namespace ei8.Cortex.Coding.d23.Process.Operation
         <
             DynamicMultiplication.WorkingMemoryInfo,
             DynamicAddition,
-            Action<DynamicMultiplication, IEnumerable<Neuron>>
+            Action<DynamicMultiplication>
         >
     {
         private static readonly Logger logger = LogManager.GetCurrentClassLogger();
@@ -20,7 +20,7 @@ namespace ei8.Cortex.Coding.d23.Process.Operation
         public DynamicMultiplication
         (
             DynamicMultiplication.WorkingMemoryInfo workingMemory,
-            Action<DynamicMultiplication, IEnumerable<Neuron>> completionCallback
+            Action<DynamicMultiplication> completionCallback
         ) :
             this
             (
@@ -35,7 +35,7 @@ namespace ei8.Cortex.Coding.d23.Process.Operation
         (
             DynamicMultiplication.WorkingMemoryInfo workingMemory,
             Addition.WorkingMemoryInfo? additionWorkingMemory,
-            Action<DynamicMultiplication, IEnumerable<Neuron>> completionCallback
+            Action<DynamicMultiplication> completionCallback
         ) :
             base
             (
@@ -112,7 +112,7 @@ namespace ei8.Cortex.Coding.d23.Process.Operation
                         )
                     );
 
-                    // if multiplicand is past left-most digit
+                    // if multiplicand has passed the left-most digit
                     if (this.WorkingMemory.Multiplicand.CurrentDigit == null)
                     {
                         // update multiplier current digit
@@ -231,8 +231,9 @@ namespace ei8.Cortex.Coding.d23.Process.Operation
                     ResultChunk.CloneWithoutValue((ResultChunk)additionWorkingMemoryInfo.Sum),
                     ResultChunk.CloneWithoutValue((ResultChunk)additionWorkingMemoryInfo.CarryOver)
                 ),
-                (a, s) =>
+                (a) =>
                 {
+                    var s = Addition.WorkingMemoryInfo.GetResultNeurons(a.WorkingMemory);
                     // Update lastAdditionSum with sums
                     workingMemory.LastAdditionSum = new ListChunk<INeuronChunk>([.. s.Select(n => new NeuronChunk(n))]);
 
@@ -279,19 +280,17 @@ namespace ei8.Cortex.Coding.d23.Process.Operation
         private void Complete()
         {
             if (this.WorkingMemory.LastAdditionSum != null)
-            {
                 foreach (var n in this.WorkingMemory.LastAdditionSum.Items)
                     this.WorkingMemory.Product.Value.Add(n);
 
-                this.completionCallback(this, [.. this.WorkingMemory.Product.Value.Items.Select(c => c.Neuron)]);
-                this.WorkingMemory.Product.Value.Clear();
-            }
+            this.completionCallback(this);
+            this.WorkingMemory.Product.Value.Clear();
         }
 
         public DynamicAddition? DynamicAddition 
         {
             get => this.Process1; 
-            private set { this.Process1 = value; }
+            private set => this.Process1 = value;
         }
     }
 }

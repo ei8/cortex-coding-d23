@@ -426,7 +426,8 @@ namespace ei8.Cortex.Coding.d23
 
             return result != null;
         }
-
+        
+        // TODO: create a completed postsynaptic that spikes only when all results have spiked
         public static bool TryHandleAllResults
         (
             this ISyncOperationWorkingMemory workingMemory,

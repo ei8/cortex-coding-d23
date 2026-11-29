@@ -1,11 +1,10 @@
 ﻿namespace ei8.Cortex.Coding.d23.Process
 {
-    public  interface IOperandChunk :
+    public interface IOperandChunk :
         IAggregateChunk
         <
             IEnumerableChunk<INeuronChunk>,
             IEnumerableChunk<INeuronChunk>?,
-            INeuronChunk?,
             INeuronChunk?
         >,
         IDigitValueArray
