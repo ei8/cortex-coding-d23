@@ -59,7 +59,20 @@ namespace ei8.Cortex.Coding.d23.Process.Operation
                 // if dividend currentDigit exists
                 if (this.WorkingMemory.Dividend.CurrentDigit != null)
                 {
-                    this.WorkingMemory.CurrentDividend.Items.Add(this.WorkingMemory.Dividend.CurrentDigit);
+                    this.WorkingMemory.CurrentDividend.Items.Insert(0, this.WorkingMemory.Dividend.CurrentDigit);
+
+                    DynamicDivision.logger.Info
+                    (
+                        new LogMessageGenerator
+                        (
+                            () =>
+                                $"Updated current Dividend: {string.Join
+                                    (
+                                        string.Empty,
+                                        this.WorkingMemory.CurrentDividend.Items.Reverse().Select(s => s.Neuron.Tag[^1].ToString())
+                                    )}"
+                        )
+                    );
 
                     this.DynamicComparator = DynamicDivision.CreateDynamicComparator
                     (
@@ -112,6 +125,34 @@ namespace ei8.Cortex.Coding.d23.Process.Operation
             ArgumentNullException.ThrowIfNull(workingMemory.Dividend.CurrentDigit);
             ArgumentNullException.ThrowIfNull(workingMemory.Divisor.Value);
 
+            IEnumerable<INeuronChunk> comparand1Value =
+                [
+                    .. workingMemory.Divisor.Value.Items.Select(c => new NeuronChunk(c.Neuron))                    
+                ];
+            IEnumerable<INeuronChunk> comparand2Value = 
+                [
+                    .. workingMemory.CurrentDividend.Items.Select(ad => new NeuronChunk(ad.Neuron))
+                ];
+
+            DynamicDivision.logger.Info
+                    (
+                        new LogMessageGenerator
+                        (
+                            () =>
+                                $"Creating Dynamic Comparator with Comparands: {
+                                    string.Join
+                                    (
+                                        string.Empty,
+                                        comparand1Value.Reverse().Select(s => s.Neuron.Tag[^1].ToString())
+                                    )},{
+                                    string.Join
+                                    (
+                                        string.Empty,
+                                        comparand2Value.Reverse().Select(s => s.Neuron.Tag[^1].ToString())
+                                    )}"
+                        )
+                    );
+
             return new
             (
                 new
@@ -119,17 +160,14 @@ namespace ei8.Cortex.Coding.d23.Process.Operation
                     new OperandChunk
                     (
                         comparatorWorkingMemoryInfo.Comparand1.DigitValues,
-                        new EnumerableChunk<INeuronChunk>
-                        (
-                            [
-                                .. workingMemory.CurrentDividend.Items.Select(ad => new NeuronChunk(ad.Neuron))
-                            ]
-                        )
+                        new EnumerableChunk<INeuronChunk>(comparand1Value),
+                        false
                     ),
                     new OperandChunk
                     (
                         comparatorWorkingMemoryInfo.Comparand2.DigitValues,
-                        new EnumerableChunk<INeuronChunk>([.. workingMemory.Divisor.Value.Items.Select(c => new NeuronChunk(c.Neuron))])
+                        new EnumerableChunk<INeuronChunk>(comparand2Value),
+                        false
                     ),
                     ResultChunk.CloneWithoutValue((ResultChunk)comparatorWorkingMemoryInfo.AreEqual),
                     ResultChunk.CloneWithoutValue((ResultChunk)comparatorWorkingMemoryInfo.IsLessThan),
@@ -238,7 +276,7 @@ namespace ei8.Cortex.Coding.d23.Process.Operation
                         subtractionWorkingMemoryInfo.Minuend.DigitValues,
                         new EnumerableChunk<INeuronChunk>
                         (
-                            workingMemory.CurrentDividend.Items.Select(ad => new NeuronChunk(ad.Neuron))
+                            [.. workingMemory.CurrentDividend.Items.Select(ad => new NeuronChunk(ad.Neuron))]
                         )
                     ),
                     new OperandChunk
@@ -246,7 +284,7 @@ namespace ei8.Cortex.Coding.d23.Process.Operation
                         subtractionWorkingMemoryInfo.Subtrahend.DigitValues,
                         new EnumerableChunk<INeuronChunk>
                         (
-                            workingMemory.CurrentSubtrahend.Items.Select(cs => new NeuronChunk(cs.Neuron))
+                            [.. workingMemory.CurrentSubtrahend.Items.Select(cs => new NeuronChunk(cs.Neuron))]
                         )
                     ),
                     ResultChunk.CloneWithoutValue((ResultChunk)subtractionWorkingMemoryInfo.Difference),

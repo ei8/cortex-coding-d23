@@ -101,7 +101,7 @@ namespace ei8.Cortex.Coding.d23.Process.Operation
         {
             this.completionCallback((T)(object)this);
 
-            foreach (var result in WorkingMemory.Chunks.OfType<IResultChunk>())
+            foreach (var result in this.WorkingMemory.Chunks.OfType<IResultChunk>())
                 result.Value.Clear();
         }
     }
