@@ -8,6 +8,7 @@ namespace ei8.Cortex.Coding.d23.Process
         where T : IChunk
     {
         private readonly ConcurrentDictionary<int, T> innerDictionary;
+        private readonly object lockObject = new();
 
         public ConcurrentListChunk(IEnumerable<T> items)
         {
@@ -24,8 +25,9 @@ namespace ei8.Cortex.Coding.d23.Process
 
         public void Add(T item)
         {
-            if (!this.innerDictionary.TryAdd(this.innerDictionary.Count, item))
-                throw new InvalidOperationException("Item already exists.");
+            lock (this.lockObject)
+                if (!this.innerDictionary.TryAdd(this.innerDictionary.Count, item))
+                    throw new InvalidOperationException("Item already exists.");
         }
 
         public void Clear()
