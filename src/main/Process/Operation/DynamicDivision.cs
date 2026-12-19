@@ -57,9 +57,9 @@ namespace ei8.Cortex.Coding.d23.Process.Operation
                 this.WorkingMemory.CurrentDividend ??= new ListChunk<INeuronChunk>();
 
                 // if dividend currentDigit exists
-                if (this.WorkingMemory.Dividend.CurrentDigit != null)
+                if (this.WorkingMemory.Dividend.Cursor != null)
                 {
-                    this.WorkingMemory.CurrentDividend.Items.Insert(0, this.WorkingMemory.Dividend.CurrentDigit);
+                    this.WorkingMemory.CurrentDividend.Items.Insert(0, this.WorkingMemory.Dividend.Cursor);
 
                     DynamicDivision.logger.Info
                     (
@@ -98,7 +98,7 @@ namespace ei8.Cortex.Coding.d23.Process.Operation
                                         {
                                             this.DynamicSubtraction = null;
 
-                                            this.WorkingMemory.Dividend.UpdateTracking(false);
+                                            this.WorkingMemory.Dividend.UpdateCursor(false);
                                         }
                                     );
                                 }
@@ -122,7 +122,7 @@ namespace ei8.Cortex.Coding.d23.Process.Operation
         )
         {
             ArgumentNullException.ThrowIfNull(workingMemory.CurrentDividend);
-            ArgumentNullException.ThrowIfNull(workingMemory.Dividend.CurrentDigit);
+            ArgumentNullException.ThrowIfNull(workingMemory.Dividend.Cursor);
             ArgumentNullException.ThrowIfNull(workingMemory.Divisor.Value);
 
             IEnumerable<INeuronChunk> comparand1Value =

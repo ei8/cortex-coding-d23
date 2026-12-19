@@ -11,14 +11,17 @@
     {
         public IEnumerableChunk<INeuronChunk> DigitValues { get; }
         public IEnumerableChunk<INeuronChunk>? Value { get; }
-        public INeuronChunk? CurrentDigit { get; }
-        public bool TryGetCurrentDigitIndex(out int? index);
+        public INeuronChunk? Cursor { get; }
+    }
 
-        /// <summary>
-        /// Updates current digit to an adjacent digit or null if one does not exist.
-        /// </summary>
-        /// <param name="ascending">A value indicating whether retrieval direction is ascending (lower to higher index) or otherwise.</param>
-        public void UpdateTracking(bool ascending = true);
-        public void ResetTracking();
+    internal interface IWriteOperandChunk
+    {
+        void SetCursor(INeuronChunk? value);
+    }
+
+    internal interface IWritableOperandChunk :
+        IOperandChunk,
+        IWriteOperandChunk
+    {
     }
 }

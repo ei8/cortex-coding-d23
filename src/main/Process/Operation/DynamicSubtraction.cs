@@ -17,8 +17,6 @@ namespace ei8.Cortex.Coding.d23.Process.Operation
             completionCallback
         )
     {
-        protected override bool IsTrackingDirectionNext => true;
-
-        protected override bool IsDigitProgressionAscending => true;
+        protected override bool IsCursorAscending => true;
     }
 }

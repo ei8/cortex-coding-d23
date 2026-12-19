@@ -35,7 +35,7 @@ namespace ei8.Cortex.Coding.d23.Process.Operation
                 var result = new List<INeuronChunk>();
                 if
                 (
-                    this.Dividend.CurrentDigit != null
+                    this.Dividend.Cursor != null
                 )
                     result.AddRange
                     (
@@ -44,7 +44,7 @@ namespace ei8.Cortex.Coding.d23.Process.Operation
                             (
                                 mv => mv.Neuron.Tag.EndsWith
                                 (
-                                    this.Dividend.CurrentDigit.Neuron.Tag.Last()
+                                    this.Dividend.Cursor.Neuron.Tag.Last()
                                 )
                             ),
                         ]

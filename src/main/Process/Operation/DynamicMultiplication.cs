@@ -76,7 +76,7 @@ namespace ei8.Cortex.Coding.d23.Process.Operation
                     // and current multiplier index exists
                     this.WorkingMemory.Multiplier.ValueArray.TryGetIndexOf
                     (
-                        this.WorkingMemory.Multiplier.CurrentDigit,
+                        this.WorkingMemory.Multiplier.Cursor,
                         out var currentMultiplierDigitIndex
                     )
                 )
@@ -84,7 +84,7 @@ namespace ei8.Cortex.Coding.d23.Process.Operation
                     result = true; 
 
                     // update multiplicand current digit
-                    this.WorkingMemory.Multiplicand.UpdateTracking();
+                    this.WorkingMemory.Multiplicand.UpdateCursor();
 
                     // if multiplier product does not yet exist for current multiplier digit
                     if (this.WorkingMemory.MultiplierProducts.Lists.Count < currentMultiplierDigitIndex + 1)
@@ -113,15 +113,15 @@ namespace ei8.Cortex.Coding.d23.Process.Operation
                     );
 
                     // if multiplicand has passed the left-most digit
-                    if (this.WorkingMemory.Multiplicand.CurrentDigit == null)
+                    if (this.WorkingMemory.Multiplicand.Cursor == null)
                     {
                         // update multiplier current digit
-                        this.WorkingMemory.Multiplier.UpdateTracking();
+                        this.WorkingMemory.Multiplier.UpdateCursor();
                         // if multiplier is not left-most digit
-                        if (this.WorkingMemory.Multiplier.CurrentDigit != null)
+                        if (this.WorkingMemory.Multiplier.Cursor != null)
                         {
                             // reset multiplicand digit to right-most digit
-                            this.WorkingMemory.Multiplicand.ResetTracking();
+                            this.WorkingMemory.Multiplicand.ResetCursor();
                         }
                         // ... otherwise if multiplier products have accumulated
                         else if (this.WorkingMemory.MultiplierProducts.Lists.Count > 0)

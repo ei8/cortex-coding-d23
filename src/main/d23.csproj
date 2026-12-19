@@ -77,7 +77,7 @@
 
   <ItemGroup>
     <PackageReference Include="ei8.Cortex.Coding" Version="0.3.9" />
-    <PackageReference Include="ei8.Cortex.Coding.Spiker" Version="0.1.9" />
+    <PackageReference Include="ei8.Cortex.Coding.Spiker" Version="0.2.0" />
   </ItemGroup>
 	
 </Project>

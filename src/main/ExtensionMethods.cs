@@ -7,7 +7,9 @@ using NLog;
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
+using System.Runtime.CompilerServices;
 
 namespace ei8.Cortex.Coding.d23
 {
@@ -98,6 +100,7 @@ namespace ei8.Cortex.Coding.d23
         /// <returns></returns>
         public static bool TryParseMotorNeurons(
             this ISpikable spikable,
+            IDictionary<DateTime, FireInfo> fireHistory,
             FireInfo currentFire,
             IEnumerable<ResponseParser> responseParsers,
             [NotNullWhen(true)] out IEnumerable<ParseMotorResult>? result
@@ -109,7 +112,6 @@ namespace ei8.Cortex.Coding.d23
 
             lock (ExtensionMethods.parseLock)
             {
-                var fireHistory = (ConcurrentDictionary<DateTime, FireInfo>)spikable.FireHistory;
                 fireHistory.Clean(currentFire.Timestamp.Subtract(spikable.RelatedSpikesPeriod));
                 fireHistory.TryAdd(currentFire.Timestamp, currentFire);
 
@@ -179,9 +181,6 @@ namespace ei8.Cortex.Coding.d23
         private static readonly Logger logger = LogManager.GetCurrentClassLogger();
 
         public static string LogFire(Neuron n) => $"Fired: {n.ToReadableString()}";
-
-        public static void Log(this IProcess process, Logger logger, LogLevel level, LogMessageGenerator logMessageGenerator) =>
-            logger.Log(level, logMessageGenerator);
 
         public static T[] WhereNotNull<T>(this T?[] array) where T : class
         {
@@ -496,12 +495,12 @@ namespace ei8.Cortex.Coding.d23
         (
             this IOperandChunk[] operands,
             int operandsCurrentIndex,
-            bool incremental
+            bool ascending
         )
         {
             int result = 0;
 
-            if (incremental)
+            if (ascending)
                 result = operandsCurrentIndex + 1;
             else
             {
@@ -549,6 +548,41 @@ namespace ei8.Cortex.Coding.d23
                 result.Add(selector(item));
 
             return [.. result];
+        }
+
+        public static bool TryGetCurrentDigitIndex
+        (
+            this IOperandChunk value, 
+            [NotNullWhen(true)] out int? index
+        )
+        {
+            index = null;
+
+            var va = value.ValueArray;
+            if (va != null)
+                index = Array.IndexOf(va, value.Cursor);
+
+            return index.HasValue && index.Value >= 0;
+        }
+
+        internal static void ResetCursor(this IOperandChunk value)
+        {
+            ArgumentNullException.ThrowIfNull(value.Value);
+            
+            ((IWritableOperandChunk) value).SetCursor(value.ValueArray[0]);
+        }
+
+        internal static void UpdateCursor
+        (
+            this IOperandChunk value, 
+            bool ascending = true
+        )
+        {
+            ArgumentNullException.ThrowIfNull(value.Value);
+
+            var va = value.ValueArray;
+            if (va != null)
+                ((IWritableOperandChunk) value).SetCursor(va.GetAdjacentOrDefault(value.Cursor, ascending));
         }
     }
 }

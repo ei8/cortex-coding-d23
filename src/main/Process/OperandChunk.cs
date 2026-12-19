@@ -9,7 +9,7 @@ namespace ei8.Cortex.Coding.d23.Process
         IEnumerableChunk<INeuronChunk> digitValues,
         // TODO: should validate that each chunk in value exists in specified digitValues above
         IEnumerableChunk<INeuronChunk>? value,
-        INeuronChunk? currentDigit
+        INeuronChunk? cursor
     ) :
         AggregateChunkBase
         <
@@ -20,9 +20,9 @@ namespace ei8.Cortex.Coding.d23.Process
         (
             digitValues,
             value,
-            currentDigit
+            cursor
         ),
-        IOperandChunk
+        IWritableOperandChunk
     {
         private INeuronChunk[]? digitValuesArray;
 
@@ -86,11 +86,7 @@ namespace ei8.Cortex.Coding.d23.Process
 
         public IEnumerableChunk<INeuronChunk>? Value => this.Content2;
 
-        public INeuronChunk? CurrentDigit
-        {
-            get => this.Content3;
-            private set => this.Content3 = value;
-        }
+        public INeuronChunk? Cursor => this.Content3;
 
         public INeuronChunk[] ValueArray
         {
@@ -103,31 +99,7 @@ namespace ei8.Cortex.Coding.d23.Process
             }
         }
 
-        public bool TryGetCurrentDigitIndex([NotNullWhen(true)] out int? index)
-        {
-            index = null;
-
-            var va = this.ValueArray;
-            if (va != null)
-                index = Array.IndexOf(va, this.CurrentDigit);
-
-            return index.HasValue && index.Value >= 0;
-        }
-
-        public void ResetTracking()
-        {
-            ArgumentNullException.ThrowIfNull(this.Value);
-
-            this.CurrentDigit = this.Value.Items.First();
-        }
-
-        public void UpdateTracking(bool ascending)
-        {
-            ArgumentNullException.ThrowIfNull(this.Value);
-
-            var va = this.ValueArray;
-            if (va != null)
-                this.CurrentDigit = va.GetAdjacentOrDefault(this.CurrentDigit, ascending);
-        }
+        void IWriteOperandChunk.SetCursor(INeuronChunk? value) =>
+            this.Content3 = value;
     }
 }

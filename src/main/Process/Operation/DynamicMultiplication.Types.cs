@@ -56,14 +56,14 @@ namespace ei8.Cortex.Coding.d23.Process.Operation
                 var result = new List<INeuronChunk>();
                 if
                 (
-                    this.Multiplicand.CurrentDigit != null &&
-                    this.Multiplier.CurrentDigit != null
+                    this.Multiplicand.Cursor != null &&
+                    this.Multiplier.Cursor != null
                 )
                     result.AddRange
                     (
                         [
-                            this.Multiplicand.DigitValues.Items.Single(mv => mv.Neuron.Tag.EndsWith(this.Multiplicand.CurrentDigit.Neuron.Tag.Last())),
-                            this.Multiplier.DigitValues.Items.Single(mv => mv.Neuron.Tag.EndsWith(this.Multiplier.CurrentDigit.Neuron.Tag.Last()))
+                            this.Multiplicand.DigitValues.Items.Single(mv => mv.Neuron.Tag.EndsWith(this.Multiplicand.Cursor.Neuron.Tag.Last())),
+                            this.Multiplier.DigitValues.Items.Single(mv => mv.Neuron.Tag.EndsWith(this.Multiplier.Cursor.Neuron.Tag.Last()))
                         ]
                     );
 

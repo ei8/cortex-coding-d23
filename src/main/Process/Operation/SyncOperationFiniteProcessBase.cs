@@ -64,7 +64,7 @@ namespace ei8.Cortex.Coding.d23.Process.Operation
                                 operandChunks.GetExpectedHandledDigitsCount
                                 (
                                     currentDigitIndex.Value,
-                                    this.IsDigitProgressionAscending
+                                    this.IsCursorAscending
                                 );
                         }
                         return count.HasValue;
@@ -81,7 +81,7 @@ namespace ei8.Cortex.Coding.d23.Process.Operation
                     innerCurrentDigitIndex == currentDigitIndex
                 )
                     foreach (var operand in this.operands)
-                        operand.UpdateTracking(this.IsTrackingDirectionNext);
+                        operand.UpdateCursor(this.IsCursorAscending);
 
                 if(this.IsComplete())
                     this.Complete();
@@ -91,11 +91,9 @@ namespace ei8.Cortex.Coding.d23.Process.Operation
         }
 
         protected virtual bool IsComplete() =>
-            this.operands.All(o => o.CurrentDigit == null);
+            this.operands.All(o => o.Cursor == null);
 
-        protected abstract bool IsTrackingDirectionNext { get; }
-
-        protected abstract bool IsDigitProgressionAscending { get; }
+        protected abstract bool IsCursorAscending { get; }
 
         private void Complete()
         {
