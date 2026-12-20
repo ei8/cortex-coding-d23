@@ -181,8 +181,8 @@ namespace ei8.Cortex.Coding.d23.Process.Operation
                         workingMemory.Quotient.DigitValuesArray.TryGetValueByComparer
                         (
                             n =>
-                                a.WorkingMemory.AreEqual.ValueArray[^1].Neuron.Tag.EndsWith("1") ||
-                                a.WorkingMemory.IsLessThan.ValueArray[^1].Neuron.Tag.EndsWith("1") ?
+                                a.WorkingMemory.AreEqual.ValueArray[^1].Neuron.Tag.EndsWith('1') ||
+                                a.WorkingMemory.IsLessThan.ValueArray[^1].Neuron.Tag.EndsWith('1') ?
                                     n.Tag.EndsWith('1') : 
                                     n.Tag.EndsWith('0'),
                             out var quotientDigit
@@ -266,6 +266,32 @@ namespace ei8.Cortex.Coding.d23.Process.Operation
             ArgumentNullException.ThrowIfNull(workingMemory.CurrentDividend);
             ArgumentNullException.ThrowIfNull(workingMemory.CurrentSubtrahend);
 
+            IEnumerable<INeuronChunk> minuendValue =
+                [
+                    .. workingMemory.CurrentDividend.Items.Select(ad => new NeuronChunk(ad.Neuron))
+                ];
+            IEnumerable<INeuronChunk> subtrahendValue =
+                [
+                    .. workingMemory.CurrentSubtrahend.Items.Select(ad => new NeuronChunk(ad.Neuron))
+                ];
+
+            DynamicDivision.logger.Info
+            (
+                new LogMessageGenerator
+                (
+                    () =>
+                        $"Creating Dynamic Subtraction with operands: {string.Join
+                            (
+                                string.Empty,
+                                minuendValue.Reverse().Select(s => s.Neuron.Tag[^1].ToString())
+                            )},{string.Join
+                            (
+                                string.Empty,
+                                subtrahendValue.Reverse().Select(s => s.Neuron.Tag[^1].ToString())
+                            )}"
+                )
+            );
+
             return new
             (
                 new
@@ -274,18 +300,12 @@ namespace ei8.Cortex.Coding.d23.Process.Operation
                     new OperandChunk
                     (
                         subtractionWorkingMemoryInfo.Minuend.DigitValues,
-                        new EnumerableChunk<INeuronChunk>
-                        (
-                            [.. workingMemory.CurrentDividend.Items.Select(ad => new NeuronChunk(ad.Neuron))]
-                        )
+                        new EnumerableChunk<INeuronChunk>(minuendValue)
                     ),
                     new OperandChunk
                     (
                         subtractionWorkingMemoryInfo.Subtrahend.DigitValues,
-                        new EnumerableChunk<INeuronChunk>
-                        (
-                            [.. workingMemory.CurrentSubtrahend.Items.Select(cs => new NeuronChunk(cs.Neuron))]
-                        )
+                        new EnumerableChunk<INeuronChunk>(subtrahendValue)
                     ),
                     ResultChunk.CloneWithoutValue((ResultChunk)subtractionWorkingMemoryInfo.Difference),
                     ResultChunk.CloneWithoutValue((ResultChunk)subtractionWorkingMemoryInfo.Borrow)

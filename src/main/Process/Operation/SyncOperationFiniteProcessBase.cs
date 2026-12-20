@@ -18,6 +18,8 @@ namespace ei8.Cortex.Coding.d23.Process.Operation
         where TWorkingMemory : ISyncOperationWorkingMemory
     {
         private readonly IEnumerable<IOperandChunk> operands;
+        private readonly object syncLock = new();
+
         public SyncOperationFiniteProcessBase
         (
             TWorkingMemory workingMemory,
@@ -48,43 +50,46 @@ namespace ei8.Cortex.Coding.d23.Process.Operation
         {
             bool result = false;
 
-            int? currentDigitIndex = null;
-            var operandChunks = this.WorkingMemory.GetOperands();
-            if
-            (
-                this.WorkingMemory.TryHandleAllResults
-                (
-                    targetNeuron,
-                    (out count) =>
-                    {
-                        count = null;
-                        if (operandChunks.TryGetCurrentDigitIndex(out currentDigitIndex))
-                        {
-                            count =
-                                operandChunks.GetExpectedHandledDigitsCount
-                                (
-                                    currentDigitIndex.Value,
-                                    this.IsCursorAscending
-                                );
-                        }
-                        return count.HasValue;
-                    },
-                    out var targetHandled
-                ) &&
-                targetHandled
-            )
+            lock (this.syncLock)
             {
-                result = true;
-                if 
+                int? currentDigitIndex = null;
+                var operandChunks = this.WorkingMemory.GetOperands();
+                if
                 (
-                    operandChunks.TryGetCurrentDigitIndex(out var innerCurrentDigitIndex) &&
-                    innerCurrentDigitIndex == currentDigitIndex
+                    this.WorkingMemory.TryHandleAllResults
+                    (
+                        targetNeuron,
+                        (out count) =>
+                        {
+                            count = null;
+                            if (operandChunks.TryGetCurrentDigitIndex(out currentDigitIndex))
+                            {
+                                count =
+                                    operandChunks.GetExpectedHandledDigitsCount
+                                    (
+                                        currentDigitIndex.Value,
+                                        this.IsCursorAscending
+                                    );
+                            }
+                            return count.HasValue;
+                        },
+                        out var targetHandled
+                    ) &&
+                    targetHandled
                 )
-                    foreach (var operand in this.operands)
-                        operand.UpdateCursor(this.IsCursorAscending);
+                {
+                    result = true;
+                    if
+                    (
+                        operandChunks.TryGetCurrentDigitIndex(out var innerCurrentDigitIndex) &&
+                        innerCurrentDigitIndex == currentDigitIndex
+                    )
+                        foreach (var operand in this.operands)
+                            operand.UpdateCursor(this.IsCursorAscending);
 
-                if(this.IsComplete())
-                    this.Complete();
+                    if (this.IsComplete())
+                        this.Complete();
+                }
             }
 
             return result;
